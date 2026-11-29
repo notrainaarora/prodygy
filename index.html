@@ -275,9 +275,10 @@ footer a:hover{color:var(--ink)}
 
 <section data-page="apply" class="pad">
   <div class="col page">
-    <h1>Apply to Prodygy.</h1>
-    <p class="intro">If you are a high schooler building something, or ready to start, we'd like to hear from you. Applications are reviewed on a rolling basis, so apply early.</p>
-    <div class="block">
+    <h1 id="aH">Apply to Prodygy.</h1>
+    <p class="intro" id="aI">If you are a high schooler building something, or ready to start, we'd like to hear from you. Applications are reviewed on a rolling basis, so apply early.</p>
+    <div class="done" id="done" role="status"><h1 id="doneT"></h1><p class="intro" id="doneP"></p></div>
+    <div class="block" id="aB">
       <form id="fF" novalidate>
         <div class="two"><label>Name<input id="fN" required autocomplete="name"></label><label>Email<input id="fE" type="email" required autocomplete="email"></label></div>
         <div class="two"><label>School<input id="fS" required></label><label>Grade<select id="fG"><option>9th</option><option>10th</option><option>11th</option><option>12th</option></select></label></div>
@@ -287,8 +288,7 @@ footer a:hover{color:var(--ink)}
         <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
         <button class="submit" type="submit">Apply</button>
       </form>
-      <p class="note" style="margin-top:40px;color:var(--soft);font-size:15px">Founders, operators and investors who would like to support our founders can reach Raina at <a href="mailto:prodygy.studio@gmail.com">prodygy.studio@gmail.com</a>.</p>
-      <div class="done" id="done" role="status"><h2 style="font-weight:400;font-size:26px" id="doneT"></h2><p id="doneP"></p></div>
+      <p class="note" id="aN" style="margin-top:40px;color:var(--soft);font-size:15px">Founders, operators and investors who would like to support our founders can reach Raina at <a href="mailto:prodygy.studio@gmail.com">prodygy.studio@gmail.com</a>.</p>
     </div>
   </div>
 </section>
@@ -356,7 +356,7 @@ Promise.all([getDB('companies?select=*&visible=eq.true&order=sort.asc,created_at
 }).catch(()=>{});
 
 let mode='F';
-const setMode=m=>{mode='F';$('fF').hidden=false;$('done').classList.remove('show')};
+const setMode=m=>{mode='F';$('fF').hidden=false;['aH','aI','aB'].forEach(i=>$(i).hidden=false);$('done').classList.remove('show')};
 const ENDPOINT='https://formsubmit.co/ajax/prodygy.studio@gmail.com';
 /* every application is saved to the Prodygy database and also emailed to the inbox */
 const saveApp=row=>fetch(DB+'/applications',{method:'POST',headers:{apikey:DBK,Authorization:'Bearer '+DBK,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)}).then(r=>r.ok);
@@ -375,10 +375,10 @@ const hook=(f,nameId,msg)=>f.addEventListener('submit',async e=>{e.preventDefaul
   try{const [saved,mailed]=await Promise.all([saveApp(row).catch(()=>false),fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)}).then(r=>r.ok).catch(()=>false)]);
     if(!saved&&!mailed)throw 0;
     $('doneT').textContent=`Thank you, ${$(nameId).value.trim().split(' ')[0]}.`;$('doneP').textContent=msg;
-    f.hidden=true;f.reset();$('done').classList.add('show')}
+    f.hidden=true;f.reset();['aH','aI','aB'].forEach(i=>$(i).hidden=true);$('done').classList.add('show');scrollTo(0,0)}
   catch(_){btn.textContent='Something went wrong. Try again';setTimeout(()=>btn.textContent=label,4000)}
   finally{btn.disabled=false;if(btn.textContent==='Sending…')btn.textContent=label}});
-hook($('fF'),'fN','We read every application and will be in touch by email.');
+hook($('fF'),'fN','We have received your application. The Prodygy team will review it and get back to you by email soon.');
 document.addEventListener('input',e=>e.target.classList?.remove('bad'));
 
 const pages=['home','about','cohort','board','companies','apply'];
