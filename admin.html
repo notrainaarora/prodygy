@@ -144,6 +144,7 @@ dialog.wide{width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 40px)}
       <label>Category<input type="text" id="fCat" placeholder="AI, Consumer, Fintech…"></label>
       <label>Status<input type="text" id="fStatus" placeholder="Building, Launched…"></label>
     </div>
+    <label id="detailsField">Full description (shown when someone clicks the company; leave a blank line between paragraphs)<textarea id="fDetails" rows="9" style="min-height:180px"></textarea></label>
     <label id="labelField">Right-side label<input type="text" id="fLabel" placeholder="Founder, Seat open…"></label>
     <label>Link (optional)<input type="url" id="fUrl" placeholder="https://"></label>
     <label class="check" id="openField"><input type="checkbox" id="fOpen"> Open spot (label links to the Apply page)</label>
@@ -267,7 +268,7 @@ const dlg=$('dlg');
 const openEdit=x=>{
   editing=x||null;const isCo=tab==='companies';
   $('dlgTitle').textContent=(x?'Edit ':'Add ')+(isCo?'company':tab==='cohort'?'founder':'mentor');
-  $('companyFields').hidden=!isCo;$('labelField').hidden=isCo;$('openField').hidden=isCo;$('delBtn').hidden=!x;
+  $('companyFields').hidden=!isCo;$('detailsField').hidden=!isCo;$('fDetails').value=x?.details||'';$('labelField').hidden=isCo;$('openField').hidden=isCo;$('delBtn').hidden=!x;
   $('fName').value=x?.name||'';$('fDesc').value=x?.description||'';$('fUrl').value=x?.url||'';
   $('fCat').value=x?.category||'';$('fStatus').value=x?.status||'';
   $('fLabel').value=x?x.label:(tab==='cohort'?'Founder':'Mentor');$('fOpen').checked=!!x?.is_open;
@@ -281,7 +282,7 @@ $('editForm').addEventListener('submit',async e=>{e.preventDefault();
   if(!name){$('dlgMsg').className='msg err';$('dlgMsg').textContent='Name is required.';$('fName').focus();return}
   let url=$('fUrl').value.trim();if(url&&!/^https?:\/\//i.test(url))url='https://'+url;
   const row={name,description:$('fDesc').value.trim(),url:url||null,visible:$('fVisible').checked};
-  if(tab==='companies'){row.category=$('fCat').value.trim();row.status=$('fStatus').value.trim()}
+  if(tab==='companies'){row.category=$('fCat').value.trim();row.status=$('fStatus').value.trim();row.details=$('fDetails').value.trim()}
   else{row.label=$('fLabel').value.trim();row.is_open=$('fOpen').checked;row.team=tab}
   $('saveBtn').disabled=true;
   const res=editing?await sb.from(table()).update(row).eq('id',editing.id):await sb.from(table()).insert({...row,sort:items.length+1});
